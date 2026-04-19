@@ -1,0 +1,45 @@
+name: MegaLinter
+
+on:
+  pull_request:
+    branches: [main]
+  # Weekly full scan catches issues in unchanged files (new CVE rules, etc.)
+  schedule:
+    - cron: '0 7 * * 1' # Monday 07:00 UTC
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pull-requests: write   # allows MegaLinter to post inline PR annotations
+  security-events: write  # required for uploading SARIF reports
+  statuses: write        # required to set commit status checks
+
+concurrency:
+  group: ${{ github.ref }}-megalinter
+  cancel-in-progress: true
+
+jobs:
+  megalinter:
+    name: MegaLinter
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd # v6.0.2
+        with:
+          fetch-depth: 0  # full history required for changed-file detection
+
+      - name: Run MegaLinter
+        # go flavor includes golangci-lint, gofmt, goimports, hadolint,
+        # yamllint, markdownlint, and actionlint — all relevant to this repo.
+        uses: oxsecurity/megalinter/flavors/go@8fbdead70d1409964ab3d5afa885e18ee85388bb # v9.4.0
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          # PRs scan only changed files (fast); scheduled/manual runs scan all.
+          VALIDATE_ALL_CODEBASE: ${{ github.event_name == 'schedule' || github.event_name == 'workflow_dispatch' }}
+
+      - name: Upload SARIF report
+        uses: github/codeql-action/upload-sarif@60168efe1c415ce0f5521ea06d5c2062adbeed1b # v3.28.17
+        if: always()
+        with:
+          sarif_file: megalinter-reports/megalinter-report.sarif
+          category: megalinter

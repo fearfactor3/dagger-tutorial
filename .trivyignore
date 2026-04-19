@@ -1,0 +1,4 @@
+# DS-0026: HEALTHCHECK instruction missing.
+# distroless/static has no shell or curl — a Dockerfile HEALTHCHECK cannot run.
+# Container health is managed externally (Kubernetes liveness probes, load-balancer checks).
+DS-0026

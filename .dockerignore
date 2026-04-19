@@ -1,0 +1,28 @@
+# Version control
+.git/
+.gitignore
+
+# CI pipeline source (not needed in image)
+ci/
+
+# Build artifacts
+bin/
+coverage.out
+*.test
+/tmp/
+
+# Editor / OS
+.DS_Store
+.idea/
+.vscode/
+*.swp
+
+# Environment files
+.env
+.env.*
+
+# Dagger state
+.dagger/
+
+# README / docs
+*.md
