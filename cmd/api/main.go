@@ -24,13 +24,7 @@ var (
 func main() {
 	logger := slog.New(slog.NewJSONHandler(os.Stdout, nil))
 
-	cfg, err := configFromEnv()
-	if err != nil {
-		logger.Error("invalid config", "error", err)
-		os.Exit(1)
-	}
-
-	srv := newServer(cfg, logger)
+	srv := newServer(configFromEnv(), logger)
 
 	go func() {
 		logger.Info("server starting", "addr", srv.Addr)
@@ -62,7 +56,7 @@ type config struct {
 	idleTimeout  time.Duration
 }
 
-func configFromEnv() (config, error) {
+func configFromEnv() config {
 	port := os.Getenv("PORT")
 	if port == "" {
 		port = "8080"
@@ -72,7 +66,7 @@ func configFromEnv() (config, error) {
 		readTimeout:  5 * time.Second,
 		writeTimeout: 10 * time.Second,
 		idleTimeout:  120 * time.Second,
-	}, nil
+	}
 }
 
 func newServer(cfg config, logger *slog.Logger) *http.Server {

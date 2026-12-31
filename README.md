@@ -12,9 +12,8 @@ A minimal Go HTTP API demonstrating a production-grade CI/CD setup with [Dagger]
 
 ## Requirements
 
-- Go 1.22+
+- Go 1.26.2+
 - Docker (for `make docker-build` / `make pipeline`)
-- [Dagger CLI](https://docs.dagger.io/install) (for `make pipeline`)
 - [golangci-lint](https://golangci-lint.run/usage/install/) (for `make lint`)
 
 ## Quick start
@@ -32,18 +31,18 @@ curl localhost:8080/info
 ## Make targets
 
 ```text
-make              # lint + test + build
+make              # list all targets
+make all          # lint + test + build
 make build        # compile binary to bin/api
 make test         # go test -race + coverage summary
 make lint         # golangci-lint
 make fmt          # gofmt -w -s
 make tidy         # go mod tidy + verify
 make run          # build and start server on :8080
-make clean        # remove bin/, coverage.out
+make clean        # remove bin/ and coverage files
 make docker-build # build Docker image
 make docker-run   # build + run Docker image on :8080
 make pipeline     # run full Dagger CI pipeline locally
-make help         # list all targets
 ```
 
 ## Project layout
@@ -52,10 +51,12 @@ make help         # list all targets
 .
 ├── cmd/api/
 │   ├── main.go          # server wiring, graceful shutdown
+│   └── main_test.go     # route tests
+├── internal/api/
 │   ├── handlers.go      # HTTP handlers + response types
-│   └── handlers_test.go # table-driven tests
+│   └── handlers_test.go # handler tests
 ├── ci/
-│   └── main.go          # Dagger pipeline (test → build → publish)
+│   └── main.go          # Dagger pipeline (vet + test → build → publish)
 ├── .github/workflows/
 │   ├── ci.yml           # runs the Dagger pipeline
 │   ├── lint.yml         # runs the pre-commit hooks
@@ -69,20 +70,20 @@ make help         # list all targets
 
 ### Dagger pipeline (`ci/main.go`)
 
-Runs three stages, with test and vet in parallel:
+Runs four stages, with vet and test in parallel:
 
-1. **Test** — `go test -race ./...`
-2. **Vet** — `go vet ./...`
-3. **Build** — static binary with `-trimpath` and `-ldflags`
-4. **Publish** — pushes to registry if `REGISTRY` env var is set; otherwise exports a local tarball
+1. **Vet** — `go vet ./...`
+2. **Test** — `go test -race ./...`
+3. **Build** — the image in the `Dockerfile`
+4. **Publish** — pushes the image if `REGISTRY`, `REGISTRY_USER` and `REGISTRY_PASSWORD` are all set; otherwise skipped
 
 Run it locally:
 
 ```bash
 make pipeline
 
-# push to a registry
-REGISTRY=ghcr.io/yourorg/dagger-tutorial IMAGE_TAG=v1.0.0 make pipeline
+# push to a registry, with REGISTRY_PASSWORD already exported
+REGISTRY=ghcr.io/yourorg/dagger-tutorial REGISTRY_USER=you IMAGE_TAG=v1.0.0 make pipeline
 ```
 
 ### GitHub Actions (`.github/workflows/ci.yml`)
@@ -109,9 +110,11 @@ make pre-commit         # run all hooks on all files
 |-------------|---------|------------------------|
 | `PORT`      | `8080`  | HTTP listen port       |
 | `REGISTRY`  | —       | Image registry (Dagger push) |
-| `IMAGE_TAG` | `latest`| Image tag              |
-| `GIT_COMMIT`| `unknown` | Injected at build time |
-| `BUILD_TIME`| `unknown` | Injected at build time |
+| `REGISTRY_USER` | —   | Registry user (Dagger push) |
+| `REGISTRY_PASSWORD` | — | Registry password (Dagger push) |
+| `IMAGE_TAG` | from git | Image tag (`make`)    |
+
+`make` sets the commit and build time from git and the clock.
 
 ## Docker
 
