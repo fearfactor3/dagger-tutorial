@@ -108,7 +108,7 @@ func stageBuild(ctx context.Context, src *dagger.Directory) (*dagger.Container, 
 		Dockerfile: "Dockerfile",
 		BuildArgs: []dagger.BuildArg{
 			{Name: "VERSION", Value: envOr("IMAGE_TAG", "dev")},
-			{Name: "BUILD_TIME", Value: time.Now().UTC().Format(time.RFC3339)},
+			{Name: "BUILD_TIME", Value: envOr("BUILD_TIME", time.Now().UTC().Format(time.RFC3339))},
 			{Name: "GIT_COMMIT", Value: envOr("GIT_COMMIT", "unknown")},
 		},
 	})

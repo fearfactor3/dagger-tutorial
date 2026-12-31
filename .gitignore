@@ -15,9 +15,6 @@ coverage.html
 go.work
 go.work.sum
 
-# Build cache
-/tmp/dagger-tutorial.tar
-
 # Environment & secrets
 .env
 .env.*

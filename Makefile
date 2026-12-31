@@ -1,7 +1,6 @@
 .DEFAULT_GOAL := help
 
 # --- constants (evaluated once at parse time) ---
-MODULE     := github.com/fearfactor3/dagger-tutorial
 BINARY     := api
 CMD        := ./cmd/api
 OUT        := bin/$(BINARY)
@@ -33,7 +32,7 @@ endif
         docker-build docker-run docker-stop pipeline coverage \
         pre-commit pre-commit-install help
 
-all: lint test build ## lint, test, and build (default)
+all: lint test build ## lint, test, and build
 
 ## Build
 
@@ -108,7 +107,7 @@ pipeline: ## Run the full Dagger pipeline locally
 ## Housekeeping
 
 clean: ## Remove bin/, coverage files
-	rm -rf bin/ coverage.out coverage.html /tmp/dagger-tutorial.tar
+	rm -rf bin/ coverage.out coverage.html
 
 help: ## Show this help
 	@grep -E '^[a-zA-Z_-]+:.*?## .*$$' $(MAKEFILE_LIST) | \
