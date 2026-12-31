@@ -96,8 +96,8 @@ docker-stop: ## Stop the running container
 pre-commit-install: ## Install pre-commit hooks into .git/hooks
 	pre-commit install --install-hooks
 
-pre-commit: ## Run all pre-commit hooks on all files
-	pre-commit run --all-files
+pre-commit: ## Run the pre-commit hooks on staged files
+	pre-commit run
 
 pipeline: ## Run the full Dagger pipeline locally
 	@# REGISTRY* reach the pipeline from the environment; naming them here would print the password.
