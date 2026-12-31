@@ -1,0 +1,20 @@
+name: Pull request title
+
+on:
+  pull_request:
+    branches: [main]
+    types: [opened, synchronize, reopened, edited]
+
+permissions: {}
+
+jobs:
+  title:
+    permissions:
+      pull-requests: read
+    uses: fearfactor3/github-configurations/.github/workflows/pr-title.yml@dd5bf1716bdd6ecc3145188bd0700aeb4e970804 # main, 2026-12-31
+
+  # Adds the type in the title as a label
+  label:
+    permissions:
+      pull-requests: write
+    uses: fearfactor3/github-configurations/.github/workflows/pr-label.yml@dd5bf1716bdd6ecc3145188bd0700aeb4e970804 # main, 2026-12-31

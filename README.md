@@ -57,7 +57,9 @@ make help         # list all targets
 ├── ci/
 │   └── main.go          # Dagger pipeline (test → build → publish)
 ├── .github/workflows/
-│   └── ci.yml           # GitHub Actions: PR verify + main push
+│   ├── ci.yml           # runs the Dagger pipeline
+│   ├── lint.yml         # runs the pre-commit hooks
+│   └── pr-title.yml     # checks the PR title and adds a label
 ├── Dockerfile            # multi-stage: builder → distroless
 ├── Makefile
 └── go.mod
@@ -87,10 +89,19 @@ REGISTRY=ghcr.io/yourorg/dagger-tutorial IMAGE_TAG=v1.0.0 make pipeline
 
 | Trigger        | Action                                          |
 |----------------|-------------------------------------------------|
-| Pull request   | Run Dagger pipeline + Docker build (no push)    |
-| Push to `main` | Run Dagger pipeline + push image to GHCR        |
+| Pull request   | Run the Dagger pipeline, including the image build |
+| Push to `main` | The same                                        |
 
-Images are tagged as both `latest` and `<git-sha>`.
+CI builds the image but never pushes it to a registry.
+
+### Linting
+
+The hooks in `.pre-commit-config.yaml` run on each commit and in CI (`lint.yml`). The workflows for linting and pull request titles are shared from [github-configurations](https://github.com/fearfactor3/github-configurations). The Dockerfile hook needs Docker.
+
+```bash
+make pre-commit-install # once
+make pre-commit         # run all hooks on all files
+```
 
 ## Configuration
 
