@@ -101,8 +101,8 @@ pre-commit: ## Run all pre-commit hooks against staged files
 	pre-commit run --all-files
 
 pipeline: ## Run the full Dagger pipeline locally
+	@# REGISTRY* reach the pipeline from the environment; naming them here would print the password.
 	IMAGE_TAG=$(IMAGE_TAG) GIT_COMMIT=$(GIT_COMMIT) BUILD_TIME=$(BUILD_TIME) \
-	REGISTRY=$(REGISTRY) REGISTRY_USER=$(REGISTRY_USER) REGISTRY_PASSWORD=$(REGISTRY_PASSWORD) \
 		go run ./ci
 
 ## Housekeeping
