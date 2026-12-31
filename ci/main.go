@@ -27,6 +27,7 @@ import (
 	"time"
 
 	"dagger.io/dagger"
+	"dagger.io/dagger/core"
 	"golang.org/x/sync/errgroup"
 )
 
@@ -47,13 +48,15 @@ func run(ctx context.Context) error {
 	}
 	defer func() { _ = client.Close() }()
 
-	src := client.Host().Directory(".", dagger.HostDirectoryOpts{
+	dag := core.NewQuery(client)
+
+	src := dag.Host().Directory(".", core.HostDirectoryOpts{
 		Exclude: []string{".git", "ci"},
 		// Keeps ignored files, such as .env, out of the pipeline containers.
 		Gitignore: true,
 	})
 
-	goBase := buildGoBase(client, src)
+	goBase := buildGoBase(dag, src)
 
 	// gctx is separate from ctx: errgroup cancels it after Wait returns,
 	// but stages 3 and 4 still need a live ctx.
@@ -69,22 +72,22 @@ func run(ctx context.Context) error {
 		return err
 	}
 
-	return stagePublish(ctx, client, image)
+	return stagePublish(ctx, dag, image)
 }
 
 // buildGoBase constructs the shared container used by stages 1 and 2.
 // Named CacheVolumes persist the module and build caches across pipeline runs.
-func buildGoBase(client *dagger.Client, src *dagger.Directory) *dagger.Container {
-	return client.Container().
-		From("golang:1.26").
-		WithMountedCache("/go/pkg/mod", client.CacheVolume("go-mod-cache")).
-		WithMountedCache("/root/.cache/go-build", client.CacheVolume("go-build-cache")).
+func buildGoBase(dag *core.Query, src *core.Directory) *core.Container {
+	return dag.Container().
+		From("golang:1.27").
+		WithMountedCache("/go/pkg/mod", dag.CacheVolume("go-mod-cache")).
+		WithMountedCache("/root/.cache/go-build", dag.CacheVolume("go-build-cache")).
 		WithMountedDirectory("/src", src).
 		WithWorkdir("/src").
 		WithExec([]string{"go", "mod", "download"})
 }
 
-func stageVet(ctx context.Context, base *dagger.Container) error {
+func stageVet(ctx context.Context, base *core.Container) error {
 	if _, err := base.WithExec([]string{"go", "vet", "./..."}).Sync(ctx); err != nil {
 		return fmt.Errorf("vet: %w", err)
 	}
@@ -92,7 +95,7 @@ func stageVet(ctx context.Context, base *dagger.Container) error {
 	return nil
 }
 
-func stageTest(ctx context.Context, base *dagger.Container) error {
+func stageTest(ctx context.Context, base *core.Container) error {
 	out, err := base.
 		WithExec([]string{"go", "test", "-v", "-race", "-count=1", "./..."}).
 		Stdout(ctx)
@@ -105,10 +108,10 @@ func stageTest(ctx context.Context, base *dagger.Container) error {
 }
 
 // stageBuild drives the Dockerfile via Dagger — no docker CLI required.
-func stageBuild(ctx context.Context, src *dagger.Directory) (*dagger.Container, error) {
-	image := src.DockerBuild(dagger.DirectoryDockerBuildOpts{
+func stageBuild(ctx context.Context, src *core.Directory) (*core.Container, error) {
+	image := src.DockerBuild(core.DirectoryDockerBuildOpts{
 		Dockerfile: "Dockerfile",
-		BuildArgs: []dagger.BuildArg{
+		BuildArgs: []core.BuildArg{
 			{Name: "VERSION", Value: envOr("IMAGE_TAG", "dev")},
 			{Name: "BUILD_TIME", Value: envOr("BUILD_TIME", time.Now().UTC().Format(time.RFC3339))},
 			{Name: "GIT_COMMIT", Value: envOr("GIT_COMMIT", "unknown")},
@@ -124,7 +127,7 @@ func stageBuild(ctx context.Context, src *dagger.Directory) (*dagger.Container, 
 // stagePublish pushes the image to the registry.
 // The password is wrapped in a Dagger Secret so it never appears in logs.
 // Skipped when REGISTRY, REGISTRY_USER, or REGISTRY_PASSWORD are unset.
-func stagePublish(ctx context.Context, client *dagger.Client, image *dagger.Container) error {
+func stagePublish(ctx context.Context, dag *core.Query, image *core.Container) error {
 	registry := os.Getenv("REGISTRY")
 	user := os.Getenv("REGISTRY_USER")
 	password := os.Getenv("REGISTRY_PASSWORD")
@@ -136,7 +139,7 @@ func stagePublish(ctx context.Context, client *dagger.Client, image *dagger.Cont
 
 	ref := fmt.Sprintf("%s:%s", registry, envOr("IMAGE_TAG", "latest"))
 	addr, err := image.
-		WithRegistryAuth(registry, user, client.SetSecret("registry-password", password)).
+		WithRegistryAuth(registry, user, dag.SetSecret("registry-password", password)).
 		Publish(ctx, ref)
 	if err != nil {
 		return fmt.Errorf("publish: %w", err)
