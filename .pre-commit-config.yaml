@@ -22,7 +22,9 @@ repos:
   - repo: https://github.com/golangci/golangci-lint
     rev: v2.16.0
     hooks:
-      - id: golangci-lint-full # the plain hook only reports new issues
+      - id: golangci-lint-full
+        # Reports only what changed since main. The plain golangci-lint hook finds nothing in CI.
+        entry: golangci-lint run --new-from-merge-base origin/main --fix
   - repo: https://github.com/hadolint/hadolint
     rev: v2.20.0
     hooks:
