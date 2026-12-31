@@ -49,6 +49,8 @@ func run(ctx context.Context) error {
 
 	src := client.Host().Directory(".", dagger.HostDirectoryOpts{
 		Exclude: []string{".git", "ci"},
+		// Keeps ignored files, such as .env, out of the pipeline containers.
+		Gitignore: true,
 	})
 
 	goBase := buildGoBase(client, src)
