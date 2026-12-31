@@ -27,8 +27,8 @@ FROM gcr.io/distroless/static:nonroot
 
 COPY --from=builder /out/api /app/api
 
-# distroless/static:nonroot defaults to uid 65532; explicit USER satisfies scanners.
-USER nonroot:nonroot
+# The nonroot user of distroless; numeric, so that the host can check it is not root.
+USER 65532:65532
 
 EXPOSE 8080
 ENTRYPOINT ["/app/api"]

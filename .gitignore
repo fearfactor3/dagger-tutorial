@@ -33,6 +33,3 @@ go.work.sum
 
 # Dagger engine state
 .dagger/
-
-# MegaLinter
-megalinter-reports/
