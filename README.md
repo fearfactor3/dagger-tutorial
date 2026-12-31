@@ -12,7 +12,7 @@ A minimal Go HTTP API demonstrating a production-grade CI/CD setup with [Dagger]
 
 ## Requirements
 
-- Go 1.26.2+
+- Go 1.27+
 - Docker (for `make docker-build` / `make pipeline`)
 - [golangci-lint](https://golangci-lint.run/usage/install/) (for `make lint`)
 
