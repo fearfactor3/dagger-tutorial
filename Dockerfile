@@ -7,7 +7,9 @@ WORKDIR /src
 COPY go.mod go.sum* ./
 RUN go mod download
 
-COPY . .
+# Only what the build needs, so that local files never get in
+COPY cmd/ cmd/
+COPY internal/ internal/
 
 # Inject version + build timestamp at compile time
 ARG VERSION=dev
