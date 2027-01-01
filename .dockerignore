@@ -8,11 +8,13 @@ ci/
 # Build artifacts
 bin/
 coverage.out
+coverage.html
 *.test
 /tmp/
 
 # Editor / OS
 .DS_Store
+.claude/
 .idea/
 .vscode/
 *.swp
