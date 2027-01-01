@@ -13,6 +13,6 @@ jobs:
   pre-commit:
     permissions:
       contents: read
-    uses: fearfactor3/github-configurations/.github/workflows/pre-commit.yml@fe54ed7745c346790406676a3152b3b45096db62 # main, 2026-12-31
+    uses: fearfactor3/github-configurations/.github/workflows/pre-commit.yml@63e32561eecbeeb6a3c7a0d93f4943869cae5fa7 # main, 2027-01-01
     with:
       go-version: "1.27"
