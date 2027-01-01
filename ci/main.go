@@ -1,6 +1,6 @@
 // Package main is the Dagger CI pipeline for dagger-tutorial.
 //
-// Stages 1 and 2 run concurrently; 3 and 4 run sequentially after both pass:
+// Stages 1 and 2 run concurrently; 3 to 5 run sequentially after both pass:
 //
 //	┌─────────────────┐  ┌─────────────────────────┐
 //	│ Stage 1: vet    │  │ Stage 2: test            │
@@ -12,7 +12,11 @@
 //	              │  DockerBuild()    │
 //	              └─────────┬─────────┘
 //	              ┌─────────┴─────────┐
-//	              │ Stage 4: publish  │
+//	              │ Stage 4: smoke    │
+//	              │  run the image    │
+//	              └─────────┬─────────┘
+//	              ┌─────────┴─────────┐
+//	              │ Stage 5: publish  │
 //	              │  skipped if no    │
 //	              │  credentials set  │
 //	              └───────────────────┘
@@ -23,6 +27,7 @@ import (
 	"fmt"
 	"os"
 	"os/signal"
+	"strings"
 	"syscall"
 	"time"
 
@@ -59,7 +64,7 @@ func run(ctx context.Context) error {
 	goBase := buildGoBase(dag, src)
 
 	// gctx is separate from ctx: errgroup cancels it after Wait returns,
-	// but stages 3 and 4 still need a live ctx.
+	// but stages 3 to 5 still need a live ctx.
 	g, gctx := errgroup.WithContext(ctx)
 	g.Go(func() error { return stageVet(gctx, goBase) })
 	g.Go(func() error { return stageTest(gctx, goBase) })
@@ -69,6 +74,10 @@ func run(ctx context.Context) error {
 
 	image, err := stageBuild(ctx, src)
 	if err != nil {
+		return err
+	}
+
+	if err := stageSmoke(ctx, goBase, image); err != nil {
 		return err
 	}
 
@@ -122,6 +131,23 @@ func stageBuild(ctx context.Context, src *core.Directory) (*core.Container, erro
 	}
 	fmt.Println("✓ docker build passed")
 	return image, nil
+}
+
+// stageSmoke runs the built image and calls it from the Go container, which has curl.
+// It also catches a wrong name in the Dockerfile's -ldflags, which go build ignores.
+func stageSmoke(ctx context.Context, base *core.Container, image *core.Container) error {
+	out, err := base.
+		WithServiceBinding("api", image.AsService(core.ContainerAsServiceOpts{UseEntrypoint: true})).
+		WithExec([]string{"curl", "-sS", "--fail-early", "--fail", "http://api:8080/health", "http://api:8080/version"}).
+		Stdout(ctx)
+	if err != nil {
+		return fmt.Errorf("smoke test: %w", err)
+	}
+	if want := fmt.Sprintf(`"version":%q`, envOr("IMAGE_TAG", "dev")); !strings.Contains(out, want) {
+		return fmt.Errorf("smoke test: want %s, got %s", want, out)
+	}
+	fmt.Println("✓ smoke test passed")
+	return nil
 }
 
 // stagePublish pushes the image to the registry.
