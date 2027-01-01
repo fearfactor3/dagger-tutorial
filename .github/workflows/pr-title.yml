@@ -11,10 +11,10 @@ jobs:
   title:
     permissions:
       pull-requests: read
-    uses: fearfactor3/github-configurations/.github/workflows/pr-title.yml@fe54ed7745c346790406676a3152b3b45096db62 # main
+    uses: fearfactor3/github-configurations/.github/workflows/pr-title.yml@04125a5b8fff7ccab44129cbfc8b1910b3190c74 # main
 
   # Adds the type in the title as a label
   label:
     permissions:
       pull-requests: write
-    uses: fearfactor3/github-configurations/.github/workflows/pr-label.yml@fe54ed7745c346790406676a3152b3b45096db62 # main
+    uses: fearfactor3/github-configurations/.github/workflows/pr-label.yml@04125a5b8fff7ccab44129cbfc8b1910b3190c74 # main
