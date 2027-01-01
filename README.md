@@ -56,7 +56,7 @@ make pipeline     # run full Dagger CI pipeline locally
 │   ├── handlers.go      # HTTP handlers + response types
 │   └── handlers_test.go # handler tests
 ├── ci/
-│   └── main.go          # Dagger pipeline (vet + test → build → publish)
+│   └── main.go          # Dagger pipeline (vet + test → build → smoke test → publish)
 ├── .github/workflows/
 │   ├── ci.yml           # runs the Dagger pipeline
 │   ├── lint.yml         # runs the pre-commit hooks
@@ -70,12 +70,13 @@ make pipeline     # run full Dagger CI pipeline locally
 
 ### Dagger pipeline (`ci/main.go`)
 
-Runs four stages, with vet and test in parallel:
+Runs five stages, with vet and test in parallel:
 
 1. **Vet** — `go vet ./...`
 2. **Test** — `go test -race ./...`
 3. **Build** — the image in the `Dockerfile`
-4. **Publish** — pushes the image if `REGISTRY`, `REGISTRY_USER` and `REGISTRY_PASSWORD` are all set; otherwise skipped
+4. **Smoke test** — runs the image, then checks `/health` and the version in `/version`
+5. **Publish** — pushes the image if `REGISTRY`, `REGISTRY_USER` and `REGISTRY_PASSWORD` are all set; otherwise skipped
 
 Run it locally:
 
