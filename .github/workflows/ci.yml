@@ -34,6 +34,10 @@ jobs:
             go.sum
             ci/main.go
 
+      # Not in the pipeline, which leaves out ci/ and so the modules that Dagger needs
+      - name: Check for known vulnerabilities
+        run: go run golang.org/x/vuln/cmd/govulncheck@v1.11.0 ./...
+
       - name: Run Dagger pipeline
         env:
           IMAGE_TAG: ${{ github.sha }}

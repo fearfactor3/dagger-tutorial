@@ -8,7 +8,7 @@ import (
 )
 
 func TestRoutes(t *testing.T) {
-	handler := newServer(config{}, slog.New(slog.DiscardHandler)).Handler
+	handler := newServer("", slog.New(slog.DiscardHandler)).Handler
 
 	tests := []struct {
 		method string

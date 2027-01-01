@@ -86,11 +86,15 @@ make pipeline
 REGISTRY=ghcr.io/yourorg/dagger-tutorial REGISTRY_USER=you IMAGE_TAG=v1.0.0 make pipeline
 ```
 
+The image is built for the processor of the machine that runs the pipeline. One published from an Apple silicon Mac does not run on an Intel or AMD server.
+
+`dagger.lock` pins the Go image for vet and tests, but not the images in the `Dockerfile`. When you update Go, delete `dagger.lock`, run `make pipeline` and commit the new file.
+
 ### GitHub Actions (`.github/workflows/ci.yml`)
 
 | Trigger        | Action                                          |
 |----------------|-------------------------------------------------|
-| Pull request   | Run the Dagger pipeline, including the image build |
+| Pull request   | Check the Go modules for known vulnerabilities, then run the Dagger pipeline, including the image build |
 | Push to `main` | The same                                        |
 
 CI builds the image but never pushes it to a registry.
