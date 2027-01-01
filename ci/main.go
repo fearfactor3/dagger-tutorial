@@ -138,7 +138,7 @@ func stageBuild(ctx context.Context, src *core.Directory) (*core.Container, erro
 func stageSmoke(ctx context.Context, base *core.Container, image *core.Container) error {
 	out, err := base.
 		WithServiceBinding("api", image.AsService(core.ContainerAsServiceOpts{UseEntrypoint: true})).
-		WithExec([]string{"curl", "-sS", "--fail-early", "--fail", "http://api:8080/health", "http://api:8080/version"}).
+		WithExec([]string{"curl", "-sS", "--max-time", "10", "--fail-early", "--fail", "http://api:8080/health", "http://api:8080/version"}).
 		Stdout(ctx)
 	if err != nil {
 		return fmt.Errorf("smoke test: %w", err)
