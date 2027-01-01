@@ -92,8 +92,7 @@ func buildGoBase(dag *core.Query, src *core.Directory) *core.Container {
 		WithMountedCache("/go/pkg/mod", dag.CacheVolume("go-mod-cache")).
 		WithMountedCache("/root/.cache/go-build", dag.CacheVolume("go-build-cache")).
 		WithMountedDirectory("/src", src).
-		WithWorkdir("/src").
-		WithExec([]string{"go", "mod", "download"})
+		WithWorkdir("/src")
 }
 
 func stageVet(ctx context.Context, base *core.Container) error {
