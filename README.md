@@ -102,7 +102,7 @@ CI builds the image but never pushes it to a registry.
 
 ### Linting
 
-The hooks in `.pre-commit-config.yaml` check the files you change, on each commit and in CI (`lint.yml`). The workflows for linting and pull request titles are shared from [github-configurations](https://github.com/fearfactor3/github-configurations). The Dockerfile hook needs Docker.
+The hooks in `.pre-commit-config.yaml` check the files you change, on each commit and in CI (`lint.yml`). The hooks, their rules, and the workflows for linting and pull request titles are shared from [github-configurations](https://github.com/fearfactor3/github-configurations). The Dockerfile hook needs Docker.
 
 ```bash
 make pre-commit-install # once
