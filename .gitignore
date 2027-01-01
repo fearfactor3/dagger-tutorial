@@ -22,6 +22,7 @@ go.work.sum
 
 # Editor / OS
 .DS_Store
+.claude/settings.local.json
 .idea/
 .vscode/
 *.swp
