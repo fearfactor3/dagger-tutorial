@@ -3,11 +3,8 @@ FROM golang:1.27 AS builder
 
 WORKDIR /src
 
-# Cache dependencies before copying source
-COPY go.mod go.sum* ./
-RUN go mod download
-
 # Only what the build needs, so that local files never get in
+COPY go.mod go.sum ./
 COPY cmd/ cmd/
 COPY internal/ internal/
 
@@ -16,7 +13,10 @@ ARG VERSION=dev
 ARG BUILD_TIME=unknown
 ARG GIT_COMMIT=unknown
 
-RUN CGO_ENABLED=0 GOOS=linux go build \
+# The caches stay between builds. Modules are downloaded here, and only those that the API uses.
+RUN --mount=type=cache,target=/go/pkg/mod \
+    --mount=type=cache,target=/root/.cache/go-build \
+    CGO_ENABLED=0 GOOS=linux go build \
     -ldflags "-s -w \
       -X main.version=${VERSION} \
       -X main.buildTime=${BUILD_TIME} \

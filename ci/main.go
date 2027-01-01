@@ -92,8 +92,7 @@ func buildGoBase(dag *core.Query, src *core.Directory) *core.Container {
 		WithMountedCache("/go/pkg/mod", dag.CacheVolume("go-mod-cache")).
 		WithMountedCache("/root/.cache/go-build", dag.CacheVolume("go-build-cache")).
 		WithMountedDirectory("/src", src).
-		WithWorkdir("/src").
-		WithExec([]string{"go", "mod", "download"})
+		WithWorkdir("/src")
 }
 
 func stageVet(ctx context.Context, base *core.Container) error {
@@ -138,7 +137,7 @@ func stageBuild(ctx context.Context, src *core.Directory) (*core.Container, erro
 func stageSmoke(ctx context.Context, base *core.Container, image *core.Container) error {
 	out, err := base.
 		WithServiceBinding("api", image.AsService(core.ContainerAsServiceOpts{UseEntrypoint: true})).
-		WithExec([]string{"curl", "-sS", "--fail-early", "--fail", "http://api:8080/health", "http://api:8080/version"}).
+		WithExec([]string{"curl", "-sS", "--max-time", "10", "--fail-early", "--fail", "http://api:8080/health", "http://api:8080/version"}).
 		Stdout(ctx)
 	if err != nil {
 		return fmt.Errorf("smoke test: %w", err)
