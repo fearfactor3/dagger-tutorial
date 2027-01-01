@@ -1,0 +1,35 @@
+{
+  "$schema": "https://docs.renovatebot.com/renovate-schema.json",
+  "extends": [
+    "github>fearfactor3/github-configurations//.github/renovate-shared"
+  ],
+  "customManagers": [
+    {
+      "customType": "regex",
+      "description": "Go version in the shared lint workflow and the Dagger pipeline",
+      "managerFilePatterns": [
+        "/^\\.github/workflows/lint\\.yml$/",
+        "/^ci/main\\.go$/"
+      ],
+      "matchStrings": [
+        "go-version: \"(?<currentValue>[\\d.]+)\"",
+        "From\\(\"golang:(?<currentValue>[\\d.]+)\"\\)"
+      ],
+      "depNameTemplate": "golang",
+      "datasourceTemplate": "docker"
+    }
+  ],
+  "packageRules": [
+    {
+      "description": "Every Go version moves together",
+      "matchDepNames": [
+        "golang",
+        "go"
+      ],
+      "groupName": "Go",
+      "prBodyNotes": [
+        "Before merging, run `dagger lock update`, and update the version in `README.md` and `go.mod`."
+      ]
+    }
+  ]
+}
