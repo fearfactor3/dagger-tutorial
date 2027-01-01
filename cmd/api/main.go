@@ -3,7 +3,6 @@ package main
 
 import (
 	"context"
-	"fmt"
 	"log/slog"
 	"net/http"
 	"os"
@@ -24,7 +23,12 @@ var (
 func main() {
 	logger := slog.New(slog.NewJSONHandler(os.Stdout, nil))
 
-	srv := newServer(configFromEnv(), logger)
+	port := os.Getenv("PORT")
+	if port == "" {
+		port = "8080"
+	}
+
+	srv := newServer(port, logger)
 
 	go func() {
 		logger.Info("server starting", "addr", srv.Addr)
@@ -49,27 +53,7 @@ func main() {
 	logger.Info("stopped")
 }
 
-type config struct {
-	port         string
-	readTimeout  time.Duration
-	writeTimeout time.Duration
-	idleTimeout  time.Duration
-}
-
-func configFromEnv() config {
-	port := os.Getenv("PORT")
-	if port == "" {
-		port = "8080"
-	}
-	return config{
-		port:         port,
-		readTimeout:  5 * time.Second,
-		writeTimeout: 10 * time.Second,
-		idleTimeout:  120 * time.Second,
-	}
-}
-
-func newServer(cfg config, logger *slog.Logger) *http.Server {
+func newServer(port string, logger *slog.Logger) *http.Server {
 	h := api.New(logger, api.BuildInfo{
 		Version:   version,
 		BuildTime: buildTime,
@@ -83,10 +67,10 @@ func newServer(cfg config, logger *slog.Logger) *http.Server {
 	mux.HandleFunc("GET /info", h.Info)
 
 	return &http.Server{
-		Addr:         fmt.Sprintf(":%s", cfg.port),
+		Addr:         ":" + port,
 		Handler:      mux,
-		ReadTimeout:  cfg.readTimeout,
-		WriteTimeout: cfg.writeTimeout,
-		IdleTimeout:  cfg.idleTimeout,
+		ReadTimeout:  5 * time.Second,
+		WriteTimeout: 10 * time.Second,
+		IdleTimeout:  120 * time.Second,
 	}
 }

@@ -77,7 +77,7 @@ run: build ## Build then start server on :$(PORT)
 
 docker-build: ## Build Docker image tagged $(IMAGE_REPO):$(IMAGE_TAG)
 	docker build \
-		--build-arg VERSION=$(VERSION) \
+		--build-arg VERSION=$(IMAGE_TAG) \
 		--build-arg BUILD_TIME=$(BUILD_TIME) \
 		--build-arg GIT_COMMIT=$(GIT_COMMIT) \
 		-t $(IMAGE_REPO):$(IMAGE_TAG) \
